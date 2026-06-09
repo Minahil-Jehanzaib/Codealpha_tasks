@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Checkout</h1>
+
+<div class="checkout-container">
+    <div class="order-summary">
+        <h2>Order Summary</h2>
+        <table class="cart-table">
+            <thead>
+                <tr><th>Product</th><th>Qty</th><th>Subtotal</th></tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h2>Total: ${{ total }}</h2>
+    </div>
+
+    <div class="checkout-form">
+        <h2>Confirm Order</h2>
+        <p>You are placing this order as: <strong>{{ user.username }}</strong></p>
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary btn-large">Place Order</button>
+        </form>
+        <a href="{% url 'cart' %}" class="btn-secondary">← Back to Cart</a>
+    </div>
+</div>
+
+{% endblock %}

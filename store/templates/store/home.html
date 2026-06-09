@@ -1,0 +1,37 @@
+{% extends 'store/base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Our Products</h1>
+
+<div class="category-filter">
+    <a href="{% url 'home' %}" class="btn-filter">All</a>
+    {% for category in categories %}
+        <a href="?category={{ category.id }}" class="btn-filter">{{ category.name }}</a>
+    {% endfor %}
+</div>
+
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="no-image">No Image</div>
+        {% endif %}
+        <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="price">${{ product.price }}</p>
+            <p class="stock">In Stock: {{ product.stock }}</p>
+            <div class="product-actions">
+                <a href="{% url 'product_detail' product.pk %}" class="btn-secondary">View Details</a>
+                <a href="{% url 'add_to_cart' product.pk %}" class="btn-primary">Add to Cart</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <p>No products available.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

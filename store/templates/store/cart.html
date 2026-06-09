@@ -1,0 +1,43 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+
+<h1 class="page-title">🛒 Your Cart</h1>
+
+{% if cart_items %}
+<div class="cart-container">
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>${{ item.product.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.subtotal }}</td>
+                <td><a href="{% url 'remove_from_cart' item.product.pk %}" class="btn-danger">Remove</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="cart-total">
+        <h2>Total: ${{ total }}</h2>
+        <a href="{% url 'checkout' %}" class="btn-primary btn-large">Proceed to Checkout</a>
+    </div>
+</div>
+{% else %}
+    <div class="empty-cart">
+        <p>Your cart is empty.</p>
+        <a href="{% url 'home' %}" class="btn-primary">Continue Shopping</a>
+    </div>
+{% endif %}
+
+{% endblock %}

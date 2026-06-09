@@ -1,0 +1,26 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+
+<div class="product-detail">
+    <div class="product-detail-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="no-image-large">No Image Available</div>
+        {% endif %}
+    </div>
+    <div class="product-detail-info">
+        <h1>{{ product.name }}</h1>
+        {% if product.category %}
+            <p class="category">Category: {{ product.category.name }}</p>
+        {% endif %}
+        <p class="description">{{ product.description }}</p>
+        <p class="price-large">${{ product.price }}</p>
+        <p class="stock">Available Stock: {{ product.stock }}</p>
+        <a href="{% url 'add_to_cart' product.pk %}" class="btn-primary btn-large">Add to Cart</a>
+        <a href="{% url 'home' %}" class="btn-secondary">← Back to Products</a>
+    </div>
+</div>
+
+{% endblock %}
