@@ -1,0 +1,107 @@
+{% extends 'core/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<div class="home-layout">
+
+    <!-- LEFT SIDE - Posts Feed -->
+    <div class="feed-section">
+
+        <!-- Create Post -->
+        <div class="create-post-card">
+            <div class="create-post-header">
+                <div class="avatar">{{ user.username|first|upper }}</div>
+                <form method="POST" enctype="multipart/form-data" class="post-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        {{ form.content }}
+                    </div>
+                    <div class="post-form-footer">
+                        <label class="image-upload-label">
+                            📷 Add Photo
+                            {{ form.image }}
+                        </label>
+                        <button type="submit" class="btn-post">Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Posts Feed -->
+        {% for post in posts %}
+        <div class="post-card">
+            <div class="post-header">
+                <div class="post-author-info">
+                    <div class="avatar-small">{{ post.user.username|first|upper }}</div>
+                    <div>
+                        <a href="{% url 'profile' username=post.user.username %}" class="post-author">
+                            {{ post.user.username }}
+                        </a>
+                        <span class="post-time">{{ post.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% if post.user == user %}
+                    <a href="{% url 'delete_post' post.pk %}" class="btn-delete-small"
+                       onclick="return confirm('Delete this post?')">🗑️</a>
+                {% endif %}
+            </div>
+
+            <div class="post-content">
+                <p>{{ post.content }}</p>
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                {% endif %}
+            </div>
+
+            <div class="post-actions">
+                <a href="{% url 'like_post' post.pk %}" class="btn-like">
+                    ❤️ {{ post.total_likes }}
+                </a>
+                <a href="{% url 'post_detail' post.pk %}" class="btn-comment">
+                    💬 {{ post.comments.count }}
+                </a>
+            </div>
+        </div>
+        {% empty %}
+            <div class="empty-feed">
+                <h3>Welcome to SocialApp! 🎉</h3>
+                <p>No posts yet. Be the first to post something!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- RIGHT SIDE - Suggestions -->
+    <div class="sidebar">
+        <div class="sidebar-card">
+            <div class="sidebar-profile">
+                <div class="avatar">{{ user.username|first|upper }}</div>
+                <div>
+                    <p class="sidebar-username">{{ user.username }}</p>
+                    <a href="{% url 'profile' username=user.username %}">View Profile</a>
+                </div>
+            </div>
+        </div>
+
+        {% if suggested_users %}
+        <div class="sidebar-card">
+            <h4 class="sidebar-title">Suggested Users</h4>
+            {% for suggested in suggested_users %}
+            <div class="suggested-user">
+                <div class="avatar-small">{{ suggested.username|first|upper }}</div>
+                <div class="suggested-info">
+                    <a href="{% url 'profile' username=suggested.username %}" class="suggested-name">
+                        {{ suggested.username }}
+                    </a>
+                </div>
+                <a href="{% url 'follow_user' username=suggested.username %}" class="btn-follow-small">
+                    Follow
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

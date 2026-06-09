@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ profile.user.username }}'s Profile{% endblock %}
+{% block content %}
+
+<div class="profile-container">
+
+    <!-- Profile Header -->
+    <div class="profile-header-card">
+        <div class="profile-pic-large">
+            {% if profile.profile_pic %}
+                <img src="{{ profile.profile_pic.url }}" alt="Profile Picture">
+            {% else %}
+                <div class="avatar-large">{{ profile.user.username|first|upper }}</div>
+            {% endif %}
+        </div>
+        <div class="profile-details">
+            <div class="profile-top-row">
+                <h1>{{ profile.user.username }}</h1>
+                {% if user != profile.user %}
+                    <div class="profile-buttons">
+                        <a href="{% url 'follow_user' username=profile.user.username %}" class="btn-primary">
+                            {% if is_following %}✅ Following{% else %}➕ Follow{% endif %}
+                        </a>
+                        {% if are_friends %}
+                            <span class="btn-friends">👥 Friends</span>
+                        {% elif friend_request_sent %}
+                            <span class="btn-pending">⏳ Request Sent</span>
+                        {% elif friend_request_received %}
+                            <span class="btn-pending">📩 Wants to be friends</span>
+                        {% else %}
+                            <a href="{% url 'send_friend_request' username=profile.user.username %}" class="btn-secondary">
+                                👥 Add Friend
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <a href="{% url 'edit_profile' %}" class="btn-secondary">✏️ Edit Profile</a>
+                {% endif %}
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat">
+                    <strong>{{ posts.count }}</strong>
+                    <span>Posts</span>
+                </div>
+                <div class="stat">
+                    <strong>{{ profile.total_followers }}</strong>
+                    <span>Followers</span>
+                </div>
+                <div class="stat">
+                    <strong>{{ profile.total_following }}</strong>
+                    <span>Following</span>
+                </div>
+            </div>
+
+            <div class="profile-bio">
+                {% if profile.bio %}
+                    <p>{{ profile.bio }}</p>
+                {% endif %}
+                {% if profile.location %}
+                    <p>📍 {{ profile.location }}</p>
+                {% endif %}
+                {% if profile.website %}
+                    <p>🔗 <a href="{{ profile.website }}" target="_blank">{{ profile.website }}</a></p>
+                {% endif %}
+                {% if profile.is_private %}
+                    <span class="privacy-badge">🔒 Private Account</span>
+                {% else %}
+                    <span class="privacy-badge public">🌐 Public Account</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts Grid -->
+    {% if profile.is_private and user != profile.user and not is_following %}
+        <div class="private-account">
+            <p>🔒 This account is private.</p>
+            <p>Follow this account to see their posts.</p>
+        </div>
+    {% else %}
+        <div class="posts-grid">
+            {% for post in posts %}
+            <a href="{% url 'post_detail' post.pk %}" class="post-grid-item">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="post">
+                {% else %}
+                    <div class="post-grid-text">{{ post.content|truncatechars:50 }}</div>
+                {% endif %}
+                <div class="post-grid-overlay">
+                    <span>❤️ {{ post.total_likes }}</span>
+                    <span>💬 {{ post.comments.count }}</span>
+                </div>
+            </a>
+            {% empty %}
+                <p class="no-posts">No posts yet.</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

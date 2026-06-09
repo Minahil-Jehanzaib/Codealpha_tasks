@@ -1,0 +1,69 @@
+{% extends 'core/base.html' %}
+{% block title %}Post Detail{% endblock %}
+{% block content %}
+
+<div class="post-detail-container">
+
+    <!-- Post -->
+    <div class="post-card">
+        <div class="post-header">
+            <a href="{% url 'profile' username=post.user.username %}" class="post-author">
+                👤 {{ post.user.username }}
+            </a>
+            <span class="post-time">{{ post.created_at|timesince }} ago</span>
+        </div>
+
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="Post image">
+            {% endif %}
+        </div>
+
+        <div class="post-actions">
+            <a href="{% url 'like_post' post.pk %}" class="btn-like">
+                ❤️ {{ post.total_likes }} Likes
+            </a>
+            {% if post.user == user %}
+                <a href="{% url 'delete_post' post.pk %}" class="btn-delete"
+                   onclick="return confirm('Delete this post?')">
+                    🗑️ Delete
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="comments-section">
+        <h3>Comments ({{ comments.count }})</h3>
+
+        {% for comment in comments %}
+        <div class="comment-card">
+            <a href="{% url 'profile' username=comment.user.username %}" class="comment-author">
+                👤 {{ comment.user.username }}
+            </a>
+            <p>{{ comment.content }}</p>
+            <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+        </div>
+        {% empty %}
+            <p class="no-comments">No comments yet. Be the first to comment!</p>
+        {% endfor %}
+
+        <!-- Comment Form -->
+        <div class="comment-form">
+            <h4>Add a Comment</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ comment_form.content }}
+                </div>
+                <button type="submit" class="btn-primary">Comment</button>
+            </form>
+        </div>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn-secondary">← Back to Home</a>
+
+</div>
+
+{% endblock %}

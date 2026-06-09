@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+
+<div class="notifications-container">
+    <h1>🔔 Notifications</h1>
+
+    {% if notifications %}
+        {% for notif in notifications %}
+        <div class="notif-card {% if not notif.is_read %}unread{% endif %}">
+            <div class="notif-avatar">{{ notif.sender.username|first|upper }}</div>
+            <div class="notif-content">
+                <a href="{% url 'profile' username=notif.sender.username %}" class="notif-sender">
+                    {{ notif.sender.username }}
+                </a>
+                {% if notif.notification_type == 'like' %}
+                    ❤️ liked your post
+                {% elif notif.notification_type == 'comment' %}
+                    💬 commented on your post
+                {% elif notif.notification_type == 'follow' %}
+                    👤 started following you
+                {% elif notif.notification_type == 'friend_request' %}
+                    👥 sent you a friend request
+                {% elif notif.notification_type == 'friend_accept' %}
+                    ✅ accepted your friend request
+                {% endif %}
+                <span class="notif-time">{{ notif.created_at|timesince }} ago</span>
+            </div>
+            <div class="notif-actions">
+                {% if notif.notification_type == 'friend_request' %}
+                    {% for freq in notif.sender.sent_requests.all %}
+                        {% if freq.to_user == user and freq.status == 'pending' %}
+                            <a href="{% url 'accept_friend_request' freq.id %}" class="btn-accept">✅ Accept</a>
+                            <a href="{% url 'reject_friend_request' freq.id %}" class="btn-reject">❌ Reject</a>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% if notif.post %}
+                    <a href="{% url 'post_detail' notif.post.pk %}" class="btn-view">View Post</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-notifications">
+            <p>🔔 No notifications yet!</p>
+            <p>When someone likes or comments on your posts, you'll see it here.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialApp - {% block title %}Home{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">📱 SocialApp</div>
+    <div class="nav-search">
+        <form method="GET" action="{% url 'search' %}">
+            <input type="text" name="query" placeholder="🔍 Search users..." class="nav-search-input">
+        </form>
+    </div>
+    <div class="nav-links">
+        {% if user.is_authenticated %}
+            <a href="{% url 'home' %}">🏠 Home</a>
+            <a href="{% url 'notifications' %}">
+                🔔 Notifications
+                {% if unread_notifications %}
+                    <span class="notif-badge">{{ unread_notifications }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'profile' username=user.username %}">👤 {{ user.username }}</a>
+            <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="messages">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>© 2025 SocialApp. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

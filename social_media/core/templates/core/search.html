@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% block title %}Search{% endblock %}
+{% block content %}
+
+<div class="search-container">
+    <h1>🔍 Search Users</h1>
+
+    <form method="GET" class="search-form">
+        <input type="text" name="query" value="{{ query }}" 
+               placeholder="Search users..." class="search-big-input">
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    {% if users %}
+        <h3>Results for "{{ query }}"</h3>
+        <div class="search-results">
+            {% for u in users %}
+            <div class="search-result-card">
+                <div class="avatar">{{ u.username|first|upper }}</div>
+                <div class="search-result-info">
+                    <a href="{% url 'profile' username=u.username %}" class="search-username">
+                        {{ u.username }}
+                    </a>
+                    <p class="search-name">{{ u.first_name }} {{ u.last_name }}</p>
+                </div>
+                <a href="{% url 'follow_user' username=u.username %}" class="btn-primary">
+                    Follow
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    {% elif query %}
+        <div class="no-results">
+            <p>No users found for "{{ query }}"</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
